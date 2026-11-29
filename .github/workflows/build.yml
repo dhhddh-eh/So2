@@ -21,8 +21,17 @@ jobs:
           git clone --depth 1 https://github.com/jmpews/Dobby.git native/dobby
           cd native/dobby
           
-          # Фиксим баг авторов Dobby: добавляем нехватающие инклуды
-          sed -i '1i #include "PlatformUnifiedInterface/platform.h"\n#include "Memory.h"' common/os_arch_features.h
+          # Фиксим баг авторов Dobby (отсутствие Memory.h) заменяя вызовы на системные
+          python3 -c "
+          import pathlib
+          p = pathlib.Path('common/os_arch_features.h')
+          s = p.read_text()
+          s = s.replace('OSMemory::PageSize()', '4096')
+          s = s.replace('!OSMemory::SetPermission(page, OSMemory::PageSize(), kReadExecute)', 'mprotect(page, 4096, PROT_READ | PROT_EXEC) != 0')
+          if '#include <sys/mman.h>' not in s:
+              s = '#include <sys/mman.h>\n#include <unistd.h>\n' + s
+          p.write_text(s)
+          "
           
           mkdir build && cd build
           cmake .. \
