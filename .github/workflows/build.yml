@@ -16,39 +16,9 @@ jobs:
         with:
           ndk-version: r26b
 
-      - name: build dobby
-        run: |
-          git clone --depth 1 https://github.com/jmpews/Dobby.git native/dobby
-          cd native/dobby
-          
-          # Фиксим баг авторов Dobby (отсутствие Memory.h) заменяя вызовы на системные
-          python3 -c "
-          import pathlib
-          p = pathlib.Path('common/os_arch_features.h')
-          s = p.read_text()
-          s = s.replace('OSMemory::PageSize()', '4096')
-          s = s.replace('!OSMemory::SetPermission(page, OSMemory::PageSize(), kReadExecute)', 'mprotect(page, 4096, PROT_READ | PROT_EXEC) != 0')
-          if '#include <sys/mman.h>' not in s:
-              s = '#include <sys/mman.h>\n#include <unistd.h>\n' + s
-          p.write_text(s)
-          "
-          
-          mkdir build && cd build
-          cmake .. \
-            -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=arm64-v8a \
-            -DANDROID_PLATFORM=android-24 \
-            -DCMAKE_BUILD_TYPE=Release \
-            -DDOBBY_GENERATE_SHARED=OFF
-          
-          make -j$(nproc)
-          
-          mkdir -p ../../dobby_lib
-          cp $(find . -name "libdobby.a" | head -n 1) ../../dobby_lib/libdobby.a
-
       - name: cmake configure
         run: |
-          cmake -B native/build/arm64-v8a \
+          cmake -B build \
             -DCMAKE_TOOLCHAIN_FILE=$ANDROID_NDK_HOME/build/cmake/android.toolchain.cmake \
             -DANDROID_ABI=arm64-v8a \
             -DANDROID_PLATFORM=android-24 \
@@ -56,10 +26,10 @@ jobs:
             -S native
 
       - name: cmake build
-        run: cmake --build native/build/arm64-v8a -j
+        run: cmake --build build -j
 
       - name: upload
         uses: actions/upload-artifact@v4
         with:
           name: libhack-arm64
-          path: native/build/arm64-v8a/libhack.so
+          path: build/libhack.so
