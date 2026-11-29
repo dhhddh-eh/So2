@@ -7,10 +7,15 @@
 #include <mutex>
 
 #include "And64InlineHook.hpp"
-#include "offsets.hpp"
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "twks", __VA_ARGS__)
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, "twks", __VA_ARGS__)
+
+// Твои оффсеты. Потом заменишь 0x0 на нужные RVA из дампа
+namespace rva {
+    constexpr uintptr_t Weapon_get_Spread   = 0x0; 
+    constexpr uintptr_t Weapon_apply_Recoil = 0x0; 
+}
 
 static uintptr_t find_module_base(const char* name) {
     FILE* f = fopen("/proc/self/maps", "r");
