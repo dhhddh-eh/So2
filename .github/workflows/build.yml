@@ -11,18 +11,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: clone dobby
-        run: |
-          git clone --depth 1 https://github.com/jmpews/Dobby.git native/dobby
-          cd native/dobby
-          python3 scripts/quick_build.py --arch arm64 --mode release
-          mkdir -p ../dobby_lib
-          cp build/*/libdobby.a ../dobby_lib/libdobby.a 2>/dev/null || cp build/*/*/libdobby.a ../dobby_lib/libdobby.a
-
       - name: setup ndk
         uses: nttld/setup-ndk@v1
         with:
           ndk-version: r26b
+
+      - name: clone and build dobby
+        run: |
+          git clone --depth 1 --recurse-submodules https://github.com/jmpews/Dobby.git native/dobby
+          cd native/dobby
+          python3 scripts/quick_build.py --arch arm64 --mode release
+          mkdir -p ../dobby_lib
+          cp build/*/libdobby.a ../dobby_lib/libdobby.a 2>/dev/null || cp build/*/*/libdobby.a ../dobby_lib/libdobby.a
 
       - name: cmake configure
         run: |
