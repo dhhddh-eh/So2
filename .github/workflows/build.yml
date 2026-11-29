@@ -18,11 +18,20 @@ jobs:
 
       - name: clone and build dobby
         run: |
+          sudo apt-get update && sudo apt-get install -y cmake make
           git clone --depth 1 --recurse-submodules https://github.com/jmpews/Dobby.git native/dobby
           cd native/dobby
+          
+          # Прокидываем переменные окружения, чтобы Dobby их увидел
+          export ANDROID_NDK=$ANDROID_NDK_HOME
+          export ANDROID_NDK_ROOT=$ANDROID_NDK_HOME
+          
+          # Собираем Dobby
           python3 scripts/quick_build.py --arch arm64 --mode release
+          
+          # Ищем собранный libdobby.a и копируем
           mkdir -p ../dobby_lib
-          cp build/*/libdobby.a ../dobby_lib/libdobby.a 2>/dev/null || cp build/*/*/libdobby.a ../dobby_lib/libdobby.a
+          cp $(find . -name "libdobby.a" | head -n 1) ../dobby_lib/libdobby.a
 
       - name: cmake configure
         run: |
