@@ -1,0 +1,11 @@
+*.so
+*.apk
+*.a
+*.jks
+*.keystore
+dump_out/
+dump.cs
+libil2cpp.so
+global-metadata.dat
+build/
+.DS_Store
