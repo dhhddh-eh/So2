@@ -16,6 +16,11 @@ jobs:
         with:
           ndk-version: r26b
 
+      - name: download hook library
+        run: |
+          curl -L -o native/And64InlineHook.hpp https://raw.githubusercontent.com/Rprop/And64InlineHook/master/And64InlineHook.hpp
+          curl -L -o native/And64InlineHook.cpp https://raw.githubusercontent.com/Rprop/And64InlineHook/master/And64InlineHook.cpp
+
       - name: cmake configure
         run: |
           cmake -B build \
