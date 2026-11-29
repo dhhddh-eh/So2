@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <mutex>
 
-#include "dobby.h"
+#include "And64InlineHook.hpp"
 #include "offsets.hpp"
 
 #define LOGI(...) __android_log_print(ANDROID_LOG_INFO,  "twks", __VA_ARGS__)
@@ -69,10 +69,8 @@ static void install_hooks() {
 
     #define HOOK(rva, detour, orig) do {                                       \
         if (rva != 0) {                                                        \
-            int rc = DobbyHook((void*)(g_base + rva),                          \
-                               (void*)(detour), (void**)(&orig));              \
-            LOGI(#rva " @ %p -> %s (%d)", (void*)(g_base + rva),               \
-                 rc == 0 ? "ok" : "FAIL", rc);                                 \
+            A64HookFunction((void*)(g_base + rva), (void*)(detour), (void**)(&orig)); \
+            LOGI(#rva " @ %p -> hooked", (void*)(g_base + rva));               \
         } else {                                                               \
             LOGI(#rva " skipped: RVA not set");                                \
         }                                                                      \
