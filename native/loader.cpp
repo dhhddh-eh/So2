@@ -7,8 +7,8 @@
 JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
     LOGI("libmain.so hijacked!");
 
-    // 1. Сначала грузим наш чит (libhack.so)
-    void* hack = dlopen("libhack.so", RTLD_NOW);
+    // Грузим наш чит (RTLD_GLOBAL, чтобы игра видела его функции)
+    void* hack = dlopen("libhack.so", RTLD_LAZY | RTLD_GLOBAL);
     if (hack) {
         LOGI("libhack.so loaded");
         typedef jint (*JNI_OnLoad_t)(JavaVM*, void*);
@@ -18,8 +18,8 @@ JNIEXPORT jint JNI_OnLoad(JavaVM* vm, void* reserved) {
         LOGI("Failed to load libhack.so: %s", dlerror());
     }
 
-    // 2. Потом грузим оригинальный движок игры (мы его переименуем в libmain_orig.so)
-    void* orig = dlopen("libmain_orig.so", RTLD_NOW);
+    // Грузим оригинальный движок игры
+    void* orig = dlopen("libmain_orig.so", RTLD_LAZY | RTLD_GLOBAL);
     if (orig) {
         typedef jint (*JNI_OnLoad_t)(JavaVM*, void*);
         JNI_OnLoad_t orig_onload = (JNI_OnLoad_t)dlsym(orig, "JNI_OnLoad");
