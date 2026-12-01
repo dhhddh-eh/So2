@@ -27,11 +27,11 @@ jobs:
 
       - name: cmake build
         run: cmake --build build -j
-     
+
       - name: upload
-  uses: actions/upload-artifact@v4
-  with:
-    name: libs-arm64
-    path: |
-      build/libhack.so
-      build/libmain.so
+        uses: actions/upload-artifact@v4
+        with:
+          name: libs-arm64
+          path: |
+            build/libhack.so
+            build/libmain.so
